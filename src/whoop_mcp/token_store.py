@@ -8,6 +8,8 @@ import tempfile
 from pathlib import Path
 from typing import Protocol, runtime_checkable
 
+import jiter
+
 from whoop_mcp.exceptions import TokenStoreError
 from whoop_mcp.models import TokenBundle
 
@@ -57,15 +59,15 @@ class FileTokenStore:
         if not self._path.is_file():
             return None
         try:
-            raw = self._path.read_text(encoding="utf-8")
+            raw = self._path.read_bytes()
         except OSError as e:
             raise TokenStoreError(
                 f"Cannot read token file: {e}",
                 path=str(self._path),
             ) from e
         try:
-            data = json.loads(raw)
-        except json.JSONDecodeError as e:
+            data = jiter.from_json(raw)
+        except ValueError as e:
             raise TokenStoreError(
                 "Token file does not contain valid JSON.",
                 path=str(self._path),

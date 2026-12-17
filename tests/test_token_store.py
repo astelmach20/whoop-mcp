@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from whoop_mcp.exceptions import TokenStoreError
 from whoop_mcp.models import TokenBundle
 from whoop_mcp.token_store import FileTokenStore
 
@@ -51,3 +52,12 @@ def test_save_then_load_integration(tmp_path: Path) -> None:
 
     assert path.is_file()
     assert store.load() == bundle
+
+
+def test_load_invalid_json_raises_token_store_error(tmp_path: Path) -> None:
+    path = tmp_path / "tokens.json"
+    path.write_bytes(b"{not valid json")
+    store = FileTokenStore(path)
+
+    with pytest.raises(TokenStoreError, match="does not contain valid JSON"):
+        store.load()
